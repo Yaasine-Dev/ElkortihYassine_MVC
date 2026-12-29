@@ -1,0 +1,16 @@
+@{
+	var title = ViewData["Title"]?.ToString();
+	var description = ViewData["Description"]?.ToString();
+	var cardClass = ViewData["Class"]?.ToString() ?? "pixel-panel bg-white p-6";
+}
+
+<article class="@cardClass">
+	@if (!string.IsNullOrWhiteSpace(title))
+	{
+		<h2 class="text-lg font-semibold text-slate-900">@title</h2>
+	}
+	@if (!string.IsNullOrWhiteSpace(description))
+	{
+		<p class="mt-2 text-sm leading-6 text-slate-600">@description</p>
+	}
+</article>

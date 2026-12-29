@@ -1,0 +1,50 @@
+@model CourseFormViewModel
+<div asp-validation-summary="ModelOnly" class="text-sm text-red-600"></div>
+<input asp-for="Id" type="hidden" />
+<div>
+	<label asp-for="Title" class="mb-1 block text-sm font-medium text-slate-700"></label>
+	<input asp-for="Title" class="w-full rounded-md border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+	<span asp-validation-for="Title" class="mt-1 block text-sm text-red-600"></span>
+</div>
+<div>
+	<label asp-for="Description" class="mb-1 block text-sm font-medium text-slate-700"></label>
+	<textarea asp-for="Description" rows="5" class="w-full rounded-md border border-slate-300 px-3 py-2 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+	<span asp-validation-for="Description" class="mt-1 block text-sm text-red-600"></span>
+</div>
+<div>
+	<label asp-for="CategoryId" class="mb-1 block text-sm font-medium text-slate-700"></label>
+	<select asp-for="CategoryId" asp-items="Model.Categories" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2">
+		<option value="">Choisir une catégorie</option>
+	</select>
+	<span asp-validation-for="CategoryId" class="mt-1 block text-sm text-red-600"></span>
+</div>
+<div class="grid gap-5 sm:grid-cols-3">
+	<div>
+		<label asp-for="Level" class="mb-1 block text-sm font-medium text-slate-700"></label>
+		<input asp-for="Level" placeholder="Débutant, Intermédiaire…" class="w-full rounded-md border border-slate-300 px-3 py-2" />
+		<span asp-validation-for="Level" class="mt-1 block text-sm text-red-600"></span>
+	</div>
+	<div>
+		<label asp-for="Language" class="mb-1 block text-sm font-medium text-slate-700"></label>
+		<input asp-for="Language" placeholder="Français" class="w-full rounded-md border border-slate-300 px-3 py-2" />
+		<span asp-validation-for="Language" class="mt-1 block text-sm text-red-600"></span>
+	</div>
+	<div>
+		<label asp-for="Price" class="mb-1 block text-sm font-medium text-slate-700"></label>
+		<input asp-for="Price" type="number" min="0" step="0.01" class="w-full rounded-md border border-slate-300 px-3 py-2" />
+		<span asp-validation-for="Price" class="mt-1 block text-sm text-red-600"></span>
+	</div>
+</div>
+@if (!string.IsNullOrWhiteSpace(Model.CurrentImageUrl))
+{
+	<img src="@Model.CurrentImageUrl" alt="Image actuelle de la formation" class="h-40 w-full rounded-lg object-cover sm:w-64" />
+}
+<div>
+	<label asp-for="Image" class="mb-1 block text-sm font-medium text-slate-700"></label>
+	<input asp-for="Image" accept=".jpg,.jpeg,.png,.webp" class="block w-full text-sm text-slate-700" />
+	<span asp-validation-for="Image" class="mt-1 block text-sm text-red-600"></span>
+</div>
+<div class="flex items-center gap-3">
+	<button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">Enregistrer</button>
+	<a asp-action="Index" class="text-sm font-medium text-slate-600 hover:text-indigo-700">Annuler</a>
+</div>

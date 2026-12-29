@@ -1,0 +1,23 @@
+# Build output and Visual Studio state
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.rsuser
+
+# Development configuration and local secrets
+appsettings.Development.json
+appsettings.*.local.json
+.env
+.env.*
+secrets.json
+
+# Local user uploads and private lesson files
+App_Data/
+wwwroot/uploads/profiles/
+wwwroot/uploads/courses/
+
+# Logs and temporary files
+*.log
+*.tmp

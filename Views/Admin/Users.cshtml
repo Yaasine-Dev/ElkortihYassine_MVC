@@ -1,0 +1,37 @@
+@model IReadOnlyList<AdminUserViewModel>
+@{
+	ViewData["Title"] = "Gestion des utilisateurs";
+}
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+	<div><a asp-controller="Dashboard" asp-action="Admin" class="text-sm font-medium text-indigo-700 hover:underline">← Tableau de bord</a><h1 class="mt-2 text-3xl font-bold text-slate-900">Gestion des utilisateurs</h1></div>
+</div>
+@if (TempData["StatusMessage"] is string statusMessage) { <p class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">@statusMessage</p> }
+@if (TempData["ErrorMessage"] is string errorMessage) { <p class="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">@errorMessage</p> }
+<div class="mt-6 overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-sm">
+	<table class="min-w-full divide-y divide-slate-200 text-sm">
+		<thead class="bg-slate-50 text-left text-slate-600"><tr><th class="px-4 py-3 font-semibold">Utilisateur</th><th class="px-4 py-3 font-semibold">Rôle</th><th class="px-4 py-3 font-semibold">État</th><th class="px-4 py-3 font-semibold">Actions</th></tr></thead>
+		<tbody class="divide-y divide-slate-100">
+			@foreach (var user in Model)
+			{
+				<tr>
+					<td class="px-4 py-4"><p class="font-medium text-slate-900">@user.FullName</p><p class="text-slate-500">@user.Email</p></td>
+					<td class="px-4 py-4">
+						<form asp-action="ChangeRole" method="post" class="flex flex-wrap items-center gap-2">
+							@Html.AntiForgeryToken()<input type="hidden" name="id" value="@user.Id" />
+							<select name="role" class="rounded-md border-slate-300 text-sm"><option value="Admin" selected="@(user.Role == "Admin" ? "selected" : null)">Admin</option><option value="Instructor" selected="@(user.Role == "Instructor" ? "selected" : null)">Formateur</option><option value="Student" selected="@(user.Role == "Student" ? "selected" : null)">Apprenant</option></select>
+							<button type="submit" class="text-sm font-medium text-indigo-700 hover:underline">Modifier</button>
+						</form>
+					</td>
+					<td class="px-4 py-4"><span class="rounded-full px-2.5 py-1 text-xs font-medium @(user.IsActive ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800")">@(user.IsActive ? "Actif" : "Désactivé")</span></td>
+					<td class="px-4 py-4">
+						<form asp-action="ToggleUser" method="post">
+							@Html.AntiForgeryToken()<input type="hidden" name="id" value="@user.Id" />
+							<button type="submit" class="font-medium @(user.IsActive ? "text-red-700" : "text-emerald-700") hover:underline">@(user.IsActive ? "Désactiver" : "Activer")</button>
+						</form>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+</div>

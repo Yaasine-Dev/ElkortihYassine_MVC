@@ -1,0 +1,25 @@
+@model CourseCatalogViewModel
+@if (Model.TotalPages > 1)
+{
+	<nav class="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination du catalogue">
+		@if (Model.Query.Page > 1)
+		{
+			<a asp-action="Index" asp-route-Keyword="@Model.Query.Keyword" asp-route-CategoryId="@Model.Query.CategoryId" asp-route-Level="@Model.Query.Level" asp-route-Language="@Model.Query.Language" asp-route-SortBy="@Model.Query.SortBy" asp-route-Page="@(Model.Query.Page - 1)" class="pixel-button pixel-button-cream px-3 py-2 text-[0.65rem]">← Précédent</a>
+		}
+		@for (var pageNumber = 1; pageNumber <= Model.TotalPages; pageNumber++)
+		{
+			if (pageNumber == Model.Query.Page)
+			{
+				<span class="inline-flex min-h-11 min-w-11 items-center justify-center border-4 border-pixel-ink bg-pixel-orange px-3 font-pixel text-sm font-bold shadow-pixel-sm" aria-current="page">@pageNumber</span>
+			}
+			else
+			{
+				<a asp-action="Index" asp-route-Keyword="@Model.Query.Keyword" asp-route-CategoryId="@Model.Query.CategoryId" asp-route-Level="@Model.Query.Level" asp-route-Language="@Model.Query.Language" asp-route-SortBy="@Model.Query.SortBy" asp-route-Page="@pageNumber" class="inline-flex min-h-11 min-w-11 items-center justify-center border-2 border-pixel-ink bg-white px-3 font-pixel text-sm font-bold hover:bg-pixel-lavender">@pageNumber</a>
+			}
+		}
+		@if (Model.Query.Page < Model.TotalPages)
+		{
+			<a asp-action="Index" asp-route-Keyword="@Model.Query.Keyword" asp-route-CategoryId="@Model.Query.CategoryId" asp-route-Level="@Model.Query.Level" asp-route-Language="@Model.Query.Language" asp-route-SortBy="@Model.Query.SortBy" asp-route-Page="@(Model.Query.Page + 1)" class="pixel-button pixel-button-cream px-3 py-2 text-[0.65rem]">Suivant →</a>
+		}
+	</nav>
+}

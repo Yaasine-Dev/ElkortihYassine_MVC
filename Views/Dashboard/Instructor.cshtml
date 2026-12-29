@@ -1,0 +1,41 @@
+@model InstructorDashboardViewModel
+@{
+	ViewData["Title"] = "Tableau de bord formateur";
+}
+
+<header class="pixel-panel relative overflow-hidden bg-pixel-sky p-6 sm:p-8">
+	<span class="absolute -right-4 -top-5 h-24 w-24 border-4 border-pixel-cream bg-pixel-orange" aria-hidden="true"></span>
+	<p class="relative z-10 font-pixel text-xs font-bold uppercase tracking-wider">Espace formateur · Votre atelier</p>
+	<h1 class="relative z-10 mt-3 font-pixel text-2xl font-black uppercase sm:text-3xl">Votre tableau de bord</h1>
+	<div class="relative z-10 mt-6 grid gap-4 sm:grid-cols-2">
+		<div class="border-4 border-pixel-ink bg-pixel-cream p-4 shadow-pixel-sm"><p class="font-pixel text-[0.65rem] font-bold uppercase">Inscriptions à vos formations</p><p class="mt-2 font-pixel text-3xl font-black">@Model.TotalEnrollments</p></div>
+		<div class="border-4 border-pixel-ink bg-pixel-orange p-4 shadow-pixel-sm"><p class="font-pixel text-[0.65rem] font-bold uppercase">Revenus simulés <span class="font-sans text-xs normal-case">(prix × inscriptions)</span></p><p class="mt-2 font-pixel text-3xl font-black">@Model.SimulatedRevenue.ToString("0.00") €</p></div>
+	</div>
+</header>
+<section class="mt-10" aria-labelledby="instructor-stats-title">
+	<div class="flex flex-wrap items-end justify-between gap-3 border-b-4 border-pixel-ink pb-4">
+		<div>
+			<p class="font-pixel text-xs font-bold uppercase tracking-wider text-pixel-violet">Suivi des parcours</p>
+			<h2 id="instructor-stats-title" class="mt-2 font-pixel text-xl font-black uppercase">Statistiques par formation</h2>
+		</div>
+		<a asp-controller="InstructorCourses" asp-action="Index" class="pixel-button pixel-button-cream px-4 py-2 text-[0.65rem]">Gérer mes formations</a>
+	</div>
+	@if (Model.Courses.Count == 0)
+	{
+		<p class="pixel-panel mt-5 bg-white p-6 text-pixel-muted">Vous n’avez pas encore créé de formation. Créez votre premier parcours pour le publier ici.</p>
+	}
+	else
+	{
+		<div class="pixel-panel mt-5 overflow-x-auto bg-white">
+			<table class="min-w-full text-left text-sm">
+				<thead class="border-b-4 border-pixel-ink bg-pixel-lavender/60 font-pixel text-[0.65rem] uppercase tracking-wider"><tr><th scope="col" class="px-5 py-4">Formation</th><th scope="col" class="px-5 py-4">Inscrits</th><th scope="col" class="px-5 py-4">Revenus simulés</th><th scope="col" class="px-5 py-4">Note moyenne</th></tr></thead>
+				<tbody class="divide-y-2 divide-dashed divide-pixel-lavender">
+					@foreach (var course in Model.Courses)
+					{
+						<tr class="hover:bg-pixel-cream"><th scope="row" class="px-5 py-4 font-semibold">@course.Title</th><td class="px-5 py-4">@course.EnrollmentCount</td><td class="px-5 py-4">@course.SimulatedRevenue.ToString("0.00") €</td><td class="px-5 py-4"><span class="text-pixel-orange">★</span> @course.AverageRating.ToString("0.0") (@course.ReviewCount avis)</td></tr>
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+</section>

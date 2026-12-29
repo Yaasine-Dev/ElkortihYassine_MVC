@@ -1,0 +1,79 @@
+@model LessonFormViewModel
+@{
+	var editing = Model.Id != 0;
+	var courseId = ViewContext.RouteData.Values["courseId"]?.ToString() ?? Context.Request.Query["courseId"].ToString();
+	ViewData["Title"] = editing ? "Modifier une leçon" : "Créer une leçon";
+}
+
+<section class="mx-auto max-w-3xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+	<h1 class="text-2xl font-bold text-slate-900">@ViewData["Title"]</h1>
+	<form asp-action="@(editing ? "EditLesson" : "CreateLesson")" asp-route-courseId="@courseId" asp-route-chapterId="@Model.ChapterId" asp-route-lessonId="@(editing ? Model.Id : null)" method="post" enctype="multipart/form-data" class="mt-6 space-y-5">
+		<div asp-validation-summary="ModelOnly" class="text-sm text-red-600"></div>
+		<input asp-for="Id" type="hidden" />
+		<input asp-for="ChapterId" type="hidden" />
+		<div>
+			<label asp-for="Title" class="mb-1 block text-sm font-medium text-slate-700"></label>
+			<input asp-for="Title" class="w-full rounded-md border border-slate-300 px-3 py-2" />
+			<span asp-validation-for="Title" class="mt-1 block text-sm text-red-600"></span>
+		</div>
+		<p class="text-sm text-slate-600">Chapitre : @Model.Chapters.FirstOrDefault(item => item.Value == Model.ChapterId.ToString())?.Text</p>
+		<div>
+			<label asp-for="Type" class="mb-1 block text-sm font-medium text-slate-700"></label>
+			<select asp-for="Type" id="lesson-type" class="w-full rounded-md border border-slate-300 bg-white px-3 py-2">
+				<option value="VideoUrl">Vidéo par URL</option>
+				<option value="Text">Texte</option>
+				<option value="Pdf">Document PDF</option>
+			</select>
+			<span asp-validation-for="Type" class="mt-1 block text-sm text-red-600"></span>
+		</div>
+		<div id="video-fields">
+			<label asp-for="ContentUrl" class="mb-1 block text-sm font-medium text-slate-700"></label>
+			<input asp-for="ContentUrl" type="url" class="w-full rounded-md border border-slate-300 px-3 py-2" />
+			<span asp-validation-for="ContentUrl" class="mt-1 block text-sm text-red-600"></span>
+		</div>
+		<div id="text-fields">
+			<label asp-for="Content" class="mb-1 block text-sm font-medium text-slate-700"></label>
+			<textarea asp-for="Content" rows="8" class="w-full rounded-md border border-slate-300 px-3 py-2"></textarea>
+			<span asp-validation-for="Content" class="mt-1 block text-sm text-red-600"></span>
+		</div>
+		<div id="pdf-fields">
+			@if (!string.IsNullOrWhiteSpace(Model.ExistingPdfFileName))
+			{
+				<p class="mb-2 text-sm text-slate-600">Un PDF est déjà associé. Choisissez un fichier uniquement pour le remplacer.</p>
+			}
+			<label asp-for="PdfFile" class="mb-1 block text-sm font-medium text-slate-700"></label>
+			<input asp-for="PdfFile" accept=".pdf,application/pdf" class="block w-full text-sm text-slate-700" />
+			<span asp-validation-for="PdfFile" class="mt-1 block text-sm text-red-600"></span>
+		</div>
+		<div class="max-w-xs">
+			<label asp-for="Duration" class="mb-1 block text-sm font-medium text-slate-700"></label>
+			<input asp-for="Duration" type="number" min="0" class="w-full rounded-md border border-slate-300 px-3 py-2" />
+			<span asp-validation-for="Duration" class="mt-1 block text-sm text-red-600"></span>
+		</div>
+		<div class="max-w-xs">
+			<label asp-for="Order" class="mb-1 block text-sm font-medium text-slate-700"></label>
+			<input asp-for="Order" type="number" min="0" class="w-full rounded-md border border-slate-300 px-3 py-2" />
+			<span asp-validation-for="Order" class="mt-1 block text-sm text-red-600"></span>
+		</div>
+		<div class="flex items-center gap-3">
+			<button type="submit" class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">Enregistrer</button>
+			<a asp-action="Index" asp-route-courseId="@courseId" class="text-sm font-medium text-slate-600 hover:text-indigo-700">Annuler</a>
+		</div>
+	</form>
+</section>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		const lessonType = document.querySelector('#lesson-type');
+		const videoFields = document.querySelector('#video-fields');
+		const textFields = document.querySelector('#text-fields');
+		const pdfFields = document.querySelector('#pdf-fields');
+		function updateLessonFields() {
+			videoFields.classList.toggle('hidden', lessonType.value !== 'VideoUrl');
+			textFields.classList.toggle('hidden', lessonType.value !== 'Text');
+			pdfFields.classList.toggle('hidden', lessonType.value !== 'Pdf');
+		}
+		lessonType.addEventListener('change', updateLessonFields);
+		updateLessonFields();
+	</script>
+}

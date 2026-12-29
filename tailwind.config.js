@@ -1,0 +1,68 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+    content: ['./Views/**/*.cshtml'],
+    theme: {
+        extend: {
+            colors: {
+                pixel: {
+                    sky: '#8ed2f2',
+                    cream: '#fff7e6',
+                    ink: '#15111f',
+                    orange: '#f29b38',
+                    lavender: '#b9aee6',
+                    violet: '#4b3d6e',
+                    grass: '#74c48c',
+                    forest: '#2f7a5b',
+                    soil: '#6b402f',
+                    muted: '#6b6473',
+                },
+                slate: {
+                    50: '#f6f9ff',
+                    100: '#eef5ff',
+                    200: '#d9e3f5',
+                    300: '#bdcce4',
+                    400: '#8d9fbe',
+                    500: '#6a7b99',
+                    600: '#52627d',
+                    700: '#394968',
+                    800: '#203253',
+                    900: '#07142d',
+                },
+                indigo: {
+                    50: '#f0f3ff',
+                    100: '#e1e7ff',
+                    200: '#c5d0ff',
+                    300: '#a5b2f5',
+                    400: '#8796ea',
+                    500: '#7181d6',
+                    600: '#5969bb',
+                    700: '#47559c',
+                    800: '#34417d',
+                    900: '#202d60',
+                },
+            },
+            fontFamily: {
+                sans: ['Figtree', 'Arial', 'sans-serif'],
+                pixel: ['"Pixelify Sans"', 'monospace'],
+            },
+            boxShadow: {
+                sm: '3px 3px 0 #15111f',
+                md: '5px 5px 0 #15111f',
+                lg: '8px 8px 0 #15111f',
+                'pixel-sm': '3px 3px 0 #15111f',
+                pixel: '5px 5px 0 #15111f',
+                'pixel-lg': '8px 8px 0 #15111f',
+            },
+            borderRadius: {
+                sm: '0.125rem',
+                DEFAULT: '0.125rem',
+                md: '0.125rem',
+                lg: '0.25rem',
+                xl: '0.25rem',
+                '2xl': '0.25rem',
+                pixel: '0.25rem',
+            },
+        },
+    },
+    plugins: [],
+};

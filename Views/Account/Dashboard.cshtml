@@ -1,0 +1,12 @@
+@{
+	ViewData["Title"] = "Mon espace";
+	var espace = User.IsInRole("Admin") ? "administration" : User.IsInRole("Instructor") ? "formateur" : "apprenant";
+	var dashboardAction = User.IsInRole("Admin") ? "Admin" : User.IsInRole("Instructor") ? "Instructor" : "Student";
+}
+
+<section class="pixel-panel bg-pixel-sky p-6 sm:p-8">
+	<p class="font-pixel text-xs font-bold uppercase tracking-wider">Votre aventure continue</p>
+	<h1 class="mt-3 font-pixel text-2xl font-black uppercase">Bienvenue dans votre espace @espace</h1>
+	<p class="mt-3 text-pixel-ink">Retrouvez votre progression, vos formations et vos outils.</p>
+	<a asp-controller="Dashboard" asp-action="@dashboardAction" class="pixel-button pixel-button-orange mt-6 px-5 py-3 text-xs">Ouvrir mon tableau de bord <span aria-hidden="true">▶</span></a>
+</section>

@@ -1,0 +1,33 @@
+@model IReadOnlyList<Category>
+@{
+	ViewData["Title"] = "Gestion des catégories";
+}
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+	<div>
+		<p class="text-sm font-semibold uppercase tracking-wide text-indigo-700">Administration</p>
+		<h1 class="mt-2 text-3xl font-bold text-slate-900">Catégories</h1>
+	</div>
+	<a asp-action="Create" class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">Ajouter une catégorie</a>
+</div>
+@if (TempData["StatusMessage"] is string status)
+{
+	<p class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">@status</p>
+}
+@if (TempData["ErrorMessage"] is string error)
+{
+	<p class="mt-5 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">@error</p>
+}
+<div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+	@foreach (var category in Model)
+	{
+		<article class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+			<h2 class="text-lg font-semibold text-slate-900">@category.Name</h2>
+			<p class="mt-2 min-h-10 text-sm text-slate-600">@category.Description</p>
+			<div class="mt-4 flex gap-3">
+				<a asp-action="Edit" asp-route-id="@category.Id" class="text-sm font-medium text-indigo-700 hover:underline">Modifier</a>
+				<a asp-action="Delete" asp-route-id="@category.Id" class="text-sm font-medium text-red-700 hover:underline">Supprimer</a>
+			</div>
+		</article>
+	}
+</div>

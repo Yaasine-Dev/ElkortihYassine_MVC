@@ -1,0 +1,7 @@
+@{
+	var label = ViewData["Label"]?.ToString() ?? "Continuer";
+	var buttonType = ViewData["Type"]?.ToString() ?? "button";
+	var buttonClass = ViewData["Class"]?.ToString() ?? "pixel-button pixel-button-orange px-4 py-2 text-xs";
+}
+
+<button type="@buttonType" class="@buttonClass">@label</button>

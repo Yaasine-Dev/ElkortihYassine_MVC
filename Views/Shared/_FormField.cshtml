@@ -1,0 +1,14 @@
+@{
+	var name = ViewData["Name"]?.ToString() ?? throw new InvalidOperationException("Le nom du champ est requis.");
+	var label = ViewData["Label"]?.ToString() ?? name;
+	var type = ViewData["Type"]?.ToString() ?? "text";
+	var placeholder = ViewData["Placeholder"]?.ToString();
+	var value = ViewData["Value"]?.ToString();
+	var required = ViewData["Required"] as bool? ?? false;
+}
+
+<div>
+	<label for="@name" class="mb-2 block font-pixel text-xs font-bold uppercase tracking-wider">@label</label>
+	<input id="@name" name="@name" type="@type" value="@value" placeholder="@placeholder" class="block w-full border-2 border-pixel-ink bg-white px-3 py-3 text-pixel-ink placeholder:text-pixel-muted/70 focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-lavender" aria-describedby="@(name)-validation" aria-invalid="@(ViewData.ModelState[name]?.Errors.Count > 0 ? "true" : "false")" required="@(required ? "required" : null)" />
+	@Html.ValidationMessage(name, null, new { id = $"{name}-validation", @class = "mt-1 block text-sm text-red-700" })
+</div>

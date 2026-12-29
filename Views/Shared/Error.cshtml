@@ -1,0 +1,15 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Erreur";
+}
+
+<section class="mx-auto max-w-2xl rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm sm:px-10">
+    <p class="text-sm font-semibold uppercase tracking-wide text-amber-600">Une erreur est survenue</p>
+    <h1 class="mt-3 text-3xl font-bold tracking-tight text-slate-900">La demande n’a pas pu aboutir</h1>
+    <p class="mt-4 text-slate-600">Vérifiez votre demande ou réessayez dans quelques instants.</p>
+    @if (Model.ShowRequestId)
+    {
+        <p class="mt-4 text-sm text-slate-500">Identifiant de la requête : <code class="rounded bg-slate-100 px-2 py-1">@Model.RequestId</code></p>
+    }
+    <a asp-controller="Home" asp-action="Index" class="mt-8 inline-flex rounded-lg bg-indigo-600 px-5 py-3 text-sm font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2">Retour à l’accueil</a>
+</section>

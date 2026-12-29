@@ -1,0 +1,156 @@
+@model CourseReaderViewModel
+@{
+	ViewData["Title"] = Model.Lesson.Title;
+}
+
+<div class="mx-auto max-w-7xl space-y-6">
+	<header class="pixel-panel flex flex-wrap items-center justify-between gap-5 bg-pixel-sky p-5 sm:p-7">
+		<div>
+			<a asp-controller="Enrollments" asp-action="Index" class="font-pixel text-xs font-bold uppercase text-pixel-violet underline underline-offset-4">← Mes formations</a>
+			<p class="mt-4 font-pixel text-xs font-bold uppercase tracking-wider text-pixel-violet">Ton espace d’apprentissage</p>
+			<h1 class="mt-2 max-w-3xl font-pixel text-xl font-black uppercase leading-tight sm:text-3xl">@Model.Enrollment.Course.Title</h1>
+		</div>
+		<div class="min-w-56 flex-1 sm:max-w-xs">
+			<div class="mb-2 flex justify-between gap-3 font-pixel text-xs font-bold uppercase"><span>Ta progression</span><span id="progress-value">@Model.ProgressPercent.ToString("0.#") %</span></div>
+			<div class="h-5 border-2 border-pixel-ink bg-pixel-cream p-0.5" role="progressbar" aria-label="Progression de la formation" aria-valuenow="@Model.ProgressPercent" aria-valuemin="0" aria-valuemax="100"><div id="progress-bar" class="h-full bg-pixel-grass transition-[width] duration-300" style="width:@Model.ProgressPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+		</div>
+	</header>
+
+	<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+		<main class="min-w-0">
+			<article class="pixel-panel bg-white p-5 sm:p-8">
+				<p class="font-pixel text-xs font-bold uppercase tracking-wide text-pixel-violet">Chapitre @(Model.Lesson.Chapter.Order) · @Model.Lesson.Chapter.Title</p>
+				<h2 class="mt-3 font-pixel text-xl font-black uppercase leading-tight sm:text-2xl">@Model.Lesson.Title</h2>
+				<p class="mt-2 text-sm text-pixel-muted">@(Model.Lesson.Type == "Pdf" ? "Document de cours" : Model.Lesson.Type == "VideoUrl" ? "Leçon vidéo" : "Leçon texte") · @Model.Lesson.Duration min</p>
+				<div class="mt-5 flex flex-wrap gap-2">
+					<button type="button" data-chatbot-action="explain" data-lesson-id="@Model.Lesson.Id" class="border-2 border-pixel-ink bg-pixel-lavender/40 px-3 py-2 text-sm font-semibold hover:bg-pixel-lavender focus:outline-none focus-visible:ring-2 focus-visible:ring-pixel-violet">Expliquer cette leçon</button>
+					<button type="button" data-chatbot-action="summarize" data-lesson-id="@Model.Lesson.Id" class="border-2 border-pixel-ink bg-pixel-cream px-3 py-2 text-sm font-semibold hover:bg-pixel-orange/40 focus:outline-none focus-visible:ring-2 focus-visible:ring-pixel-violet">Résumer</button>
+				</div>
+				<div class="mt-6 border-t-2 border-dashed border-pixel-lavender pt-6">
+					@if (Model.Lesson.Type == "Text")
+					{
+						<div class="whitespace-pre-wrap break-words leading-7 text-pixel-ink">@Model.Lesson.Content</div>
+					}
+					else if (Model.Lesson.Type == "VideoUrl" && !string.IsNullOrWhiteSpace(Model.Lesson.ContentUrl))
+					{
+						<div class="pixel-panel bg-pixel-cream p-5">
+							<p class="text-pixel-muted">Le formateur a partagé une ressource vidéo externe.</p>
+						<a href="@Model.Lesson.ContentUrl" target="_blank" rel="noopener noreferrer" class="pixel-button pixel-button-orange mt-4 px-4 py-3 text-xs">Ouvrir la vidéo ↗</a>
+					</div>
+					}
+					else if (Model.Lesson.Type == "Pdf")
+					{
+						<div class="space-y-3">
+							<div class="flex flex-wrap items-center justify-between gap-3">
+								<p class="text-sm text-pixel-muted">Lis le support ci-dessous, puis marque la leçon comme terminée.</p>
+								<a asp-action="DownloadPdf" asp-route-lessonId="@Model.Lesson.Id" target="_blank" rel="noopener noreferrer" class="pixel-button pixel-button-cream px-3 py-2 text-xs">Ouvrir dans un nouvel onglet ↗</a>
+							</div>
+							<iframe src="@Url.Action("DownloadPdf", "Enrollments", new { lessonId = Model.Lesson.Id })" title="Document PDF : @Model.Lesson.Title" class="h-[65svh] min-h-[420px] w-full border-4 border-pixel-ink bg-pixel-cream" loading="lazy"></iframe>
+							<p class="text-xs text-pixel-muted">Si l’aperçu ne s’affiche pas, ouvre le PDF dans un nouvel onglet. Le document est réservé aux personnes inscrites à cette formation.</p>
+						</div>
+					}
+				</div>
+				<div class="mt-8 flex flex-wrap items-center justify-between gap-3 border-t-2 border-pixel-ink pt-5">
+					@if (Model.PreviousLessonId.HasValue)
+					{
+						<a asp-action="Learn" asp-route-courseId="@Model.Enrollment.CourseId" asp-route-lessonId="@Model.PreviousLessonId" class="pixel-button pixel-button-cream px-3 py-2 text-xs">← Précédente</a>
+					}
+					else
+					{
+						<span></span>
+					}
+					@if (Model.CompletedLessonIds.Contains(Model.Lesson.Id))
+					{
+						<span id="completion-status" class="border-2 border-pixel-forest bg-pixel-grass/30 px-4 py-2 text-sm font-semibold">Leçon terminée ✓</span>
+					}
+					else
+					{
+						<form id="complete-lesson-form" data-url="@Url.Action("MarkCompleted", "Enrollments")" method="post">
+							@Html.AntiForgeryToken()
+							<input type="hidden" name="LessonId" value="@Model.Lesson.Id" />
+							<button id="complete-lesson-button" type="submit" class="pixel-button pixel-button-orange px-4 py-2 text-xs">Marquer comme terminée ✓</button>
+						</form>
+					}
+					@if (Model.NextLessonId.HasValue)
+					{
+						<a asp-action="Learn" asp-route-courseId="@Model.Enrollment.CourseId" asp-route-lessonId="@Model.NextLessonId" class="pixel-button pixel-button-cream px-3 py-2 text-xs">Suivante →</a>
+					}
+				</div>
+				<p id="completion-message" class="mt-3 text-sm" role="status" aria-live="polite"></p>
+			</article>
+		</main>
+
+		<aside class="pixel-panel bg-white p-5" aria-label="Programme du cours">
+			<p class="font-pixel text-xs font-bold uppercase tracking-wider text-pixel-violet">Carte du parcours</p>
+			<h2 class="mt-2 font-pixel text-lg font-black uppercase">Programme</h2>
+			<ol class="mt-5 space-y-5">
+				@foreach (var group in Model.Lessons.GroupBy(lesson => lesson.Chapter))
+				{
+					<li class="border-t-2 border-dashed border-pixel-lavender pt-3">
+						<h3 class="font-pixel text-xs font-bold uppercase">@(group.Key.Order). @group.Key.Title</h3>
+						<ul class="mt-2 space-y-1">
+							@foreach (var lesson in group)
+							{
+								var isCurrent = lesson.Id == Model.Lesson.Id;
+								var isCompleted = Model.CompletedLessonIds.Contains(lesson.Id);
+								<li>
+									<a asp-action="Learn" asp-route-courseId="@Model.Enrollment.CourseId" asp-route-lessonId="@lesson.Id" class="flex items-center justify-between gap-2 border-2 px-3 py-2 text-sm @(isCurrent ? "border-pixel-ink bg-pixel-lavender/40 font-semibold" : "border-transparent hover:border-pixel-lavender hover:bg-pixel-cream")" aria-current="@(isCurrent ? "page" : null)">
+										<span class="min-w-0 truncate">@lesson.Title</span>
+										@if (isCompleted) { <span class="font-bold text-pixel-forest" aria-label="Terminée">✓</span> }
+									</a>
+								</li>
+							}
+						</ul>
+						@foreach (var quiz in Model.Quizzes.Where(quiz => quiz.ChapterId == group.Key.Id))
+						{
+							<a asp-controller="Quiz" asp-action="Take" asp-route-quizId="@quiz.Id" class="pixel-button pixel-button-orange mt-3 w-full px-3 py-2 text-[0.65rem]">Défi du chapitre : @quiz.Title <span aria-hidden="true">★</span></a>
+						}
+					</li>
+				}
+			</ol>
+		</aside>
+	</div>
+</div>
+
+@section Scripts {
+	<script>
+		const completionForm = document.querySelector('#complete-lesson-form');
+		completionForm?.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const button = document.querySelector('#complete-lesson-button');
+			const message = document.querySelector('#completion-message');
+			button.disabled = true;
+			message.textContent = '';
+			try {
+				const formData = new FormData(completionForm);
+				const token = formData.get('__RequestVerificationToken');
+				const response = await fetch(completionForm.dataset.url, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/x-www-form-urlencoded',
+						'RequestVerificationToken': token
+					},
+					body: new URLSearchParams(formData)
+				});
+				const result = await response.json();
+				if (!response.ok || !result.success) {
+					throw new Error(result.message || 'Impossible d’enregistrer votre progression.');
+				}
+				document.querySelector('#progress-value').textContent = `${result.progressPercent}%`;
+				document.querySelector('#progress-bar').style.width = `${result.progressPercent}%`;
+				document.querySelector('[role="progressbar"]')?.setAttribute('aria-valuenow', String(result.progressPercent));
+				const status = document.createElement('span');
+				status.id = 'completion-status';
+				status.className = 'border-2 border-pixel-forest bg-pixel-grass/30 px-4 py-2 text-sm font-semibold';
+				status.textContent = 'Leçon terminée ✓';
+				completionForm.replaceWith(status);
+				message.textContent = result.message;
+				message.classList.add('text-pixel-forest');
+			} catch (error) {
+				message.textContent = error.message;
+				message.classList.add('text-red-700');
+				button.disabled = false;
+			}
+		});
+	</script>
+}

@@ -1,0 +1,386 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html {
+            scroll-behavior: auto;
+        }
+    }
+
+    body {
+        @apply min-h-screen bg-pixel-cream font-sans text-pixel-ink antialiased;
+    }
+
+    ::selection {
+        @apply bg-pixel-orange text-pixel-ink;
+    }
+}
+
+@layer components {
+    .journey-scene {
+        background: linear-gradient(180deg, #8ed2f2 0%, #b7e6f5 62%, #74c48c 100%);
+    }
+
+    .journey-stop-marker {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 1px;
+        height: 1px;
+        visibility: hidden;
+    }
+
+    .pixel-panel {
+        @apply border-4 border-pixel-ink shadow-pixel;
+    }
+
+    .pixel-tag {
+        @apply inline-flex items-center border-2 border-pixel-ink bg-pixel-lavender px-2 py-1 font-pixel text-[0.65rem] font-bold uppercase tracking-wider text-pixel-ink;
+    }
+
+    .pixel-button {
+        @apply inline-flex min-h-11 items-center justify-center gap-2 border-4 border-pixel-ink font-pixel font-bold uppercase tracking-wider text-pixel-ink shadow-pixel-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-violet focus-visible:ring-offset-2;
+        --pixel-button-hover: #f8cc47;
+        position: relative;
+        isolation: isolate;
+        overflow: hidden;
+        transition: translate 250ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .pixel-button::before {
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background: var(--pixel-button-hover);
+        content: "";
+        transform: scaleX(0);
+        transform-origin: right;
+        transition: transform 350ms cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    .pixel-button:hover {
+        translate: 0 -2px;
+        box-shadow: 0 7px 0 #15111f;
+    }
+
+    .pixel-button:hover::before {
+        transform: scaleX(1);
+        transform-origin: left;
+    }
+
+    .pixel-button:active {
+        translate: 0 2px;
+        box-shadow: 0 0 0 #15111f;
+        transition-duration: 80ms;
+    }
+
+    .pixel-button-orange {
+        @apply bg-pixel-orange;
+    }
+
+    .pixel-button-cream {
+        @apply bg-pixel-cream;
+        --pixel-button-hover: #f3dfbc;
+    }
+
+    .pixel-nav-link {
+        @apply block border-2 border-transparent px-3 py-2 font-pixel text-xs font-bold uppercase tracking-wider text-pixel-ink transition-colors hover:border-pixel-ink hover:bg-pixel-cream focus:outline-none focus-visible:border-pixel-ink focus-visible:bg-pixel-cream;
+    }
+
+    .pixel-dither {
+        background-image: repeating-linear-gradient(90deg, rgba(217, 251, 255, 0.85) 0 3px, transparent 3px 7px), repeating-linear-gradient(0deg, rgba(217, 251, 255, 0.85) 0 3px, transparent 3px 7px);
+        background-size: 8px 8px;
+    }
+
+    .pixel-footer-pattern {
+        background-image: repeating-linear-gradient(90deg, #74c48c 0 10px, #2f7a5b 10px 14px, #b9aee6 14px 24px);
+        background-size: 24px 8px;
+    }
+
+    .chatbot-avatar {
+        cursor: pointer;
+        animation: chatbot-avatar-nudge 2.8s ease-in-out infinite;
+    }
+
+    .chatbot-avatar__sprite {
+        image-rendering: pixelated;
+        animation: chatbot-character-jump 2.8s steps(1, end) infinite;
+    }
+
+    .chatbot-avatar__status {
+        box-shadow: 2px 2px 0 #15111f;
+    }
+
+    .chatbot-invite {
+        animation: chatbot-invite-float 2.8s ease-in-out infinite;
+    }
+
+    .chatbot-invite::after {
+        position: absolute;
+        right: -7px;
+        bottom: 12px;
+        width: 10px;
+        height: 10px;
+        border-top: 2px solid #15111f;
+        border-right: 2px solid #15111f;
+        background: #fff7e6;
+        content: "";
+        transform: rotate(45deg);
+    }
+
+    .chatbot-invite__spark {
+        margin-right: 0.3rem;
+        color: #e14b3b;
+        animation: chatbot-sparkle 1.2s steps(2, end) infinite;
+    }
+
+    .chatbot-is-open .chatbot-avatar,
+    .chatbot-is-open .chatbot-avatar__sprite,
+    .chatbot-is-open .chatbot-invite,
+    .chatbot-is-open .chatbot-invite__spark {
+        animation: none;
+    }
+
+    .chatbot-is-open .chatbot-invite {
+        display: none;
+    }
+
+    @keyframes chatbot-character-jump {
+        0%, 72%, 100% { transform: translateY(0); }
+        78% { transform: translateY(-5px); }
+        84% { transform: translateY(-13px); }
+        90% { transform: translateY(-7px); }
+        96% { transform: translateY(0); }
+    }
+
+    @keyframes chatbot-avatar-nudge {
+        0%, 72%, 100% { translate: 0 0; }
+        78% { translate: 0 -2px; }
+        84% { translate: 0 -4px; }
+        90% { translate: 0 -2px; }
+    }
+
+    @keyframes chatbot-invite-float {
+        0%, 72%, 100% { translate: 0 0; }
+        84% { translate: 0 -4px; }
+    }
+
+    @keyframes chatbot-sparkle {
+        from { opacity: 0.45; }
+        to { opacity: 1; }
+    }
+
+    .learning-walk {
+        position: absolute;
+        z-index: 20;
+        inset: 0;
+        pointer-events: none;
+    }
+
+    .learning-walk[hidden] {
+        display: none;
+    }
+
+    .learning-walk__bubble {
+        position: absolute;
+        z-index: 2;
+        left: 50%;
+        bottom: 108px;
+        width: min(520px, calc(100vw - 2rem));
+        transform: translateX(-50%);
+        border: 4px solid #15111f;
+        background: #fff7e6;
+        padding: 0.75rem 1rem;
+        box-shadow: 5px 5px 0 #15111f;
+        pointer-events: auto;
+    }
+
+    .learning-walk__ground {
+        position: absolute;
+        inset-inline: 0;
+        bottom: 0;
+        height: 74px;
+        border-top: 5px solid #15111f;
+        background-color: #6b402f;
+        background-image: repeating-linear-gradient(90deg, transparent 0 38px, rgba(21, 17, 31, 0.12) 38px 42px), repeating-linear-gradient(0deg, transparent 0 22px, rgba(21, 17, 31, 0.12) 22px 25px);
+        pointer-events: none;
+    }
+
+    .learning-walk__ground::before {
+        position: absolute;
+        top: -11px;
+        left: 0;
+        width: 100%;
+        height: 8px;
+        border-top: 3px solid #15111f;
+        background: repeating-linear-gradient(90deg, #74c48c 0 18px, #2f7a5b 18px 22px, #74c48c 22px 40px);
+        content: "";
+    }
+
+    .learning-walk__track {
+        position: absolute;
+        top: 10px;
+        left: 4%;
+        right: 4%;
+        height: 20px;
+        border: 4px solid #15111f;
+        background: #fff7e6;
+        box-shadow: 4px 4px 0 #15111f;
+        pointer-events: auto;
+    }
+
+    .learning-walk__progress {
+        width: var(--walk-progress, 0%);
+        height: 100%;
+        background: repeating-linear-gradient(90deg, #f29b38 0 12px, #f8cc47 12px 20px);
+        transition: width 100ms linear;
+    }
+
+    .learning-walk__station {
+        position: absolute;
+        z-index: 1;
+        top: -5px;
+        width: 4px;
+        height: 22px;
+        background: #15111f;
+        transform: translateX(-50%);
+    }
+
+    .learning-walk__runner {
+        position: absolute;
+        z-index: 2;
+        top: -44px;
+        left: var(--walk-position, 4%);
+        width: 42px;
+        height: 50px;
+        transform: translateX(-50%);
+        transition: left 100ms linear;
+        image-rendering: pixelated;
+    }
+
+    .learning-walk__runner svg {
+        overflow: visible;
+        image-rendering: pixelated;
+        filter: drop-shadow(2px 2px 0 #15111f);
+    }
+
+    .learning-walk__runner.is-running .walk-leg-left {
+        transform-box: fill-box;
+        transform-origin: top right;
+        animation: pixel-run-left 180ms steps(2, end) infinite alternate;
+    }
+
+    .learning-walk__runner.is-running .walk-leg-right {
+        transform-box: fill-box;
+        transform-origin: top left;
+        animation: pixel-run-right 180ms steps(2, end) infinite alternate;
+    }
+
+    .learning-walk__stations {
+        position: absolute;
+        top: 38px;
+        left: 4%;
+        right: 4%;
+        display: flex;
+        justify-content: space-between;
+        pointer-events: auto;
+    }
+
+    .learning-walk__stations a {
+        border: 2px solid transparent;
+        padding: 0.2rem 0.35rem;
+        color: #fff7e6;
+        font-family: "Pixelify Sans", monospace;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        text-shadow: 2px 2px 0 #15111f;
+    }
+
+    .learning-walk__stations a[aria-current="step"] {
+        border-color: #15111f;
+        background: #f8cc47;
+        color: #15111f;
+        text-shadow: none;
+    }
+
+    .learning-walk__hint {
+        position: absolute;
+        left: 1rem;
+        bottom: 1rem;
+        color: #fff7e6;
+        font-family: "Pixelify Sans", monospace;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-shadow: 2px 2px 0 #15111f;
+    }
+
+    .learning-walk__show {
+        position: fixed;
+        z-index: 40;
+        left: 1rem;
+        bottom: 1rem;
+        border: 3px solid #15111f;
+        background: #f8cc47;
+        padding: 0.65rem 0.8rem;
+        color: #15111f;
+        font-family: "Pixelify Sans", monospace;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        box-shadow: 3px 3px 0 #15111f;
+        pointer-events: auto;
+    }
+
+    .learning-walk__show[hidden] {
+        display: none;
+    }
+
+    @keyframes pixel-run-left {
+        from { transform: rotate(24deg); }
+        to { transform: rotate(-24deg); }
+    }
+
+    @keyframes pixel-run-right {
+        from { transform: rotate(-24deg); }
+        to { transform: rotate(24deg); }
+    }
+
+    @media (max-width: 640px) {
+        .learning-walk__bubble {
+            bottom: 98px;
+            padding: 0.6rem 0.7rem;
+        }
+
+        .learning-walk__hint {
+            display: none;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .learning-walk__runner,
+        .learning-walk__progress,
+        .pixel-button,
+        .pixel-button::before {
+            transition: none;
+        }
+
+        .chatbot-avatar,
+        .chatbot-avatar__sprite,
+        .chatbot-invite,
+        .chatbot-invite__spark {
+            animation: none;
+        }
+
+        .learning-walk__runner.is-running .walk-leg-left,
+        .learning-walk__runner.is-running .walk-leg-right {
+            animation: none;
+        }
+    }
+}

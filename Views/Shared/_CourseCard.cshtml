@@ -1,0 +1,35 @@
+@model CourseListItemViewModel
+<article class="pixel-panel group flex h-full flex-col overflow-hidden bg-pixel-cream">
+	<a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id" class="block focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-lavender" aria-label="Découvrir @Model.Title">
+		@if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+		{
+			<img src="@Model.ImageUrl" alt="Illustration de @Model.Title" class="h-48 w-full border-b-4 border-pixel-ink object-cover transition duration-200 group-hover:brightness-105" />
+		}
+		else
+		{
+			<div class="relative flex h-48 items-center justify-center overflow-hidden border-b-4 border-pixel-ink bg-pixel-sky" aria-hidden="true">
+				<span class="font-pixel text-7xl font-black text-pixel-cream [text-shadow:4px_4px_0_#211b2c]">@(string.IsNullOrEmpty(Model.Title) ? "F" : Model.Title[..1].ToUpperInvariant())</span>
+				<span class="absolute bottom-0 left-0 h-8 w-full bg-pixel-grass"></span>
+				<span class="absolute bottom-8 left-0 h-2 w-full bg-pixel-forest"></span>
+				<span class="absolute right-6 top-6 h-8 w-8 bg-pixel-orange shadow-pixel-sm"></span>
+				<span class="absolute bottom-8 right-12 h-8 w-10 border-4 border-pixel-ink bg-pixel-cream"></span>
+			</div>
+		}
+	</a>
+	<div class="flex flex-1 flex-col p-5 sm:p-6">
+		<div class="flex flex-wrap items-center gap-2">
+			<span class="pixel-tag">@Model.CategoryName</span>
+			<span class="font-pixel text-[0.65rem] uppercase tracking-wider text-pixel-violet">@Model.Level</span>
+		</div>
+		<h2 class="mt-4 font-pixel text-lg leading-7 text-pixel-ink"><a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id" class="hover:text-pixel-violet focus:outline-none focus-visible:underline">@Model.Title</a></h2>
+		<p class="mt-3 line-clamp-3 flex-1 text-sm leading-6 text-pixel-muted">@Model.Description</p>
+		<div class="mt-5 flex flex-wrap items-center justify-between gap-3 border-t-2 border-dashed border-pixel-lavender pt-4 text-sm">
+			<span class="text-pixel-muted">@(Model.InstructorName ?? "Équipe pédagogique")</span>
+			<span class="font-pixel text-xs text-pixel-ink" aria-label="Note moyenne @Model.AverageRating.ToString("0.0") sur 5">★ @Model.AverageRating.ToString("0.0") <span class="font-sans text-pixel-muted">(@Model.ReviewCount)</span></span>
+		</div>
+		<div class="mt-4 flex items-center justify-between gap-3">
+			<span class="font-pixel text-sm text-pixel-ink">@(Model.Price == 0 ? "Gratuit" : $"{Model.Price:0.00} €")</span>
+			<a asp-controller="Courses" asp-action="Details" asp-route-id="@Model.Id" class="pixel-button pixel-button-orange px-3 py-2 text-xs">Ouvrir la fiche <span aria-hidden="true">→</span></a>
+		</div>
+	</div>
+</article>

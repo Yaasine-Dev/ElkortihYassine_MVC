@@ -1,0 +1,64 @@
+@model IReadOnlyList<InstructorCourseListItemViewModel>
+@{
+	ViewData["Title"] = "Mes formations";
+}
+
+<div class="flex flex-wrap items-end justify-between gap-4">
+	<div>
+		<p class="text-sm font-semibold uppercase tracking-wide text-indigo-700">Espace formateur</p>
+		<h1 class="mt-2 text-3xl font-bold text-slate-900">Mes formations</h1>
+	</div>
+	<a asp-action="Create" class="rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">Créer une formation</a>
+</div>
+@if (TempData["StatusMessage"] is string message)
+{
+	<p class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">@message</p>
+}
+@if (Model.Count == 0)
+{
+	<div class="mt-8 rounded-xl border border-slate-200 bg-white p-8 text-center">
+		<h2 class="font-semibold text-slate-900">Aucune formation pour le moment</h2>
+		<p class="mt-2 text-slate-600">Créez votre première formation pour commencer.</p>
+	</div>
+}
+else
+{
+	<div class="mt-8 grid gap-4">
+		@foreach (var course in Model)
+		{
+			<article class="flex flex-col gap-5 rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<p class="text-xs font-semibold uppercase tracking-wide text-indigo-700">@course.CategoryName</p>
+					<h2 class="mt-1 text-lg font-semibold text-slate-900">@course.Title</h2>
+					<p class="mt-1 text-sm text-slate-600">
+						@if (course.IsDeleted)
+						{
+							<span class="font-medium text-red-700">Supprimée (historique conservé)</span>
+						}
+						else if (course.IsPublished)
+						{
+							<span class="font-medium text-emerald-700">Publiée</span>
+						}
+						else
+						{
+							<span class="font-medium text-amber-700">Brouillon</span>
+						}
+						· Créée le @course.CreatedAt.ToString("d MMM yyyy")
+					</p>
+				</div>
+				<div class="flex flex-wrap items-center gap-2">
+					@if (!course.IsDeleted)
+					{
+                        <a asp-action="Edit" asp-route-id="@course.Id" class="rounded-md border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Modifier</a>
+                        <a asp-controller="InstructorCurriculum" asp-action="Index" asp-route-courseId="@course.Id" class="rounded-md border border-indigo-200 px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50">Programme</a>
+                        <form asp-action="Publish" asp-route-id="@course.Id" method="post">
+							<input type="hidden" name="publish" value="@(!course.IsPublished)" />
+							<button type="submit" class="rounded-md border border-indigo-200 px-3 py-2 text-sm font-medium text-indigo-700 hover:bg-indigo-50">@(course.IsPublished ? "Dépublier" : "Publier")</button>
+						</form>
+						<a asp-action="Delete" asp-route-id="@course.Id" class="rounded-md border border-red-200 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50">Supprimer</a>
+					}
+				</div>
+			</article>
+		}
+	</div>
+}

@@ -1,0 +1,46 @@
+@model ElkortihYassine_MVC.Models.Account.RegisterViewModel
+@{
+	ViewData["Title"] = "Créer un compte";
+}
+
+<section class="pixel-panel mx-auto max-w-2xl bg-pixel-cream p-6 sm:p-9" aria-labelledby="register-title">
+	<p class="font-pixel text-xs font-bold uppercase tracking-wider text-pixel-violet">Rejoins la communauté</p>
+	<h1 id="register-title" class="mt-2 font-pixel text-2xl font-black uppercase">Créer un compte</h1>
+	<p class="mt-2 text-sm text-pixel-muted">Choisis ton profil et commence à construire tes compétences.</p>
+	<form asp-action="Register" method="post" class="mt-6 grid gap-5 sm:grid-cols-2">
+		<div asp-validation-summary="ModelOnly" class="border-2 border-red-700 bg-red-50 px-3 py-2 text-sm text-red-800 sm:col-span-2"></div>
+		<div>
+			<label asp-for="FullName" class="mb-2 block font-pixel text-xs font-bold uppercase tracking-wider"></label>
+			<input asp-for="FullName" autocomplete="name" class="block w-full border-2 border-pixel-ink bg-white px-3 py-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-lavender" />
+			<span asp-validation-for="FullName" class="mt-1 block text-sm text-red-700"></span>
+		</div>
+		<div>
+			<label asp-for="Email" class="mb-2 block font-pixel text-xs font-bold uppercase tracking-wider"></label>
+			<input asp-for="Email" autocomplete="email" class="block w-full border-2 border-pixel-ink bg-white px-3 py-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-lavender" />
+			<span asp-validation-for="Email" class="mt-1 block text-sm text-red-700"></span>
+		</div>
+		<div>
+			<label asp-for="Role" class="mb-2 block font-pixel text-xs font-bold uppercase tracking-wider"></label>
+			<select asp-for="Role" class="block w-full border-2 border-pixel-ink bg-white px-3 py-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-lavender">
+				<option value="Student">Apprenant</option>
+				<option value="Instructor">Formateur</option>
+			</select>
+			<span asp-validation-for="Role" class="mt-1 block text-sm text-red-700"></span>
+		</div>
+		<div>
+			<label asp-for="Password" class="mb-2 block font-pixel text-xs font-bold uppercase tracking-wider"></label>
+			<input asp-for="Password" autocomplete="new-password" class="block w-full border-2 border-pixel-ink bg-white px-3 py-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-lavender" />
+			<span asp-validation-for="Password" class="mt-1 block text-sm text-red-700"></span>
+		</div>
+		<div class="sm:col-span-2">
+			<label asp-for="ConfirmPassword" class="mb-2 block font-pixel text-xs font-bold uppercase tracking-wider"></label>
+			<input asp-for="ConfirmPassword" autocomplete="new-password" class="block w-full border-2 border-pixel-ink bg-white px-3 py-3 focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-lavender" />
+			<span asp-validation-for="ConfirmPassword" class="mt-1 block text-sm text-red-700"></span>
+		</div>
+		<button type="submit" class="pixel-button pixel-button-orange w-full px-4 py-3 text-xs sm:col-span-2">Créer mon compte <span aria-hidden="true">▶</span></button>
+	</form>
+	<p class="mt-5 text-sm text-pixel-muted">Déjà inscrit ? <a asp-action="Login" class="font-bold text-pixel-violet underline decoration-2 underline-offset-4">Se connecter</a></p>
+</section>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

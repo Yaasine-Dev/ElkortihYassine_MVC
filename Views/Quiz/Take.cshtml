@@ -1,0 +1,84 @@
+@model QuizTakeViewModel
+@{
+	ViewData["Title"] = Model.Title;
+}
+
+<div class="mx-auto max-w-4xl space-y-8">
+	<header class="pixel-panel bg-pixel-sky p-5 sm:p-8">
+		<a asp-controller="Enrollments" asp-action="Index" class="font-pixel text-xs font-bold uppercase text-pixel-violet underline underline-offset-4">← Mes formations</a>
+		<p class="mt-5 font-pixel text-xs font-bold uppercase tracking-wider text-pixel-violet">Défi de chapitre · @Model.ChapterTitle</p>
+		<h1 class="mt-2 font-pixel text-2xl font-black uppercase leading-tight sm:text-4xl">@Model.Title</h1>
+		<p class="mt-3 text-pixel-muted">Réussite à partir de <strong>@Model.PassScore.ToString("0.##") %</strong>. Tes réponses seront corrigées à la fin du défi.</p>
+	</header>
+
+	@if (Model.Questions.Count == 0)
+	{
+		<div class="pixel-panel bg-pixel-cream p-6" role="status">Ce quiz ne contient pas encore de questions. Contacte ton formateur pour qu’il le complète.</div>
+	}
+	else
+	{
+		<form id="quiz-game" data-quiz-game asp-action="Submit" asp-route-quizId="@Model.QuizId" method="post" class="space-y-5">
+			@Html.AntiForgeryToken()
+			<div id="quiz-game-progress" class="pixel-panel bg-white p-4 sm:p-5" hidden>
+				<div class="flex flex-wrap items-center justify-between gap-3 font-pixel text-xs font-bold uppercase">
+					<span id="quiz-step-label">Question 1 sur @Model.Questions.Count</span>
+					<span id="quiz-answered-count" aria-live="polite">0 / @Model.Questions.Count répondues</span>
+				</div>
+				<div class="mt-3 h-5 border-2 border-pixel-ink bg-pixel-cream p-0.5" role="progressbar" aria-label="Progression du quiz" aria-valuemin="0" aria-valuemax="@Model.Questions.Count" aria-valuenow="0">
+					<div id="quiz-progress-bar" class="h-full bg-pixel-orange transition-[width] duration-300" style="width:0%"></div>
+				</div>
+			</div>
+
+			<div id="quiz-questions" class="space-y-5">
+				@for (var questionIndex = 0; questionIndex < Model.Questions.Count; questionIndex++)
+				{
+					var question = Model.Questions[questionIndex];
+					<fieldset class="quiz-game-question pixel-panel bg-white p-5 sm:p-8" data-quiz-question data-question-index="@questionIndex" aria-describedby="question-hint-@questionIndex">
+						<legend tabindex="-1" class="max-w-full font-pixel text-base font-bold leading-relaxed focus:outline-none sm:text-xl">@question.Text</legend>
+						<input type="hidden" name="Questions[@questionIndex].QuestionId" value="@question.Id" />
+						<p id="question-hint-@questionIndex" class="mt-3 text-sm text-pixel-muted">@question.Points point(s) · @(question.AllowMultipleAnswers ? "Plusieurs réponses possibles" : "Choisis une réponse")</p>
+						<div class="mt-5 grid gap-3">
+							@foreach (var answer in question.Answers)
+							{
+								<label class="quiz-answer flex min-h-14 cursor-pointer items-start gap-3 border-2 border-pixel-ink bg-pixel-cream p-4 transition-colors hover:bg-pixel-lavender/40 has-[:checked]:bg-pixel-lavender/60">
+									<input type="@(question.AllowMultipleAnswers ? "checkbox" : "radio")" name="Questions[@questionIndex].SelectedAnswerIds" value="@answer.Id" class="mt-1 h-4 w-4 shrink-0 accent-pixel-violet" />
+									<span class="text-sm leading-6">@answer.Text</span>
+								</label>
+							}
+						</div>
+					</fieldset>
+				}
+			</div>
+
+			<div class="pixel-panel flex flex-wrap items-center justify-between gap-3 bg-pixel-lavender/40 p-4">
+				<button id="quiz-previous" type="button" class="pixel-button pixel-button-cream px-4 py-2 text-xs" disabled hidden>← Précédente</button>
+				<button id="quiz-next" type="button" class="pixel-button pixel-button-orange px-4 py-2 text-xs" hidden>Question suivante →</button>
+				<button id="quiz-submit" type="submit" class="pixel-button pixel-button-orange px-4 py-2 text-xs">Terminer le défi ★</button>
+			</div>
+			<p id="quiz-game-message" class="text-sm font-semibold text-pixel-violet" aria-live="polite"></p>
+		</form>
+	}
+
+	<section class="space-y-4" aria-labelledby="quiz-history-title">
+		<div class="border-b-4 border-pixel-ink pb-3">
+			<p class="font-pixel text-xs font-bold uppercase tracking-wider text-pixel-violet">Tes progrès</p>
+			<h2 id="quiz-history-title" class="mt-2 font-pixel text-xl font-black uppercase">Historique des tentatives</h2>
+		</div>
+		@if (Model.Attempts.Count == 0)
+		{
+			<p class="pixel-panel bg-white p-5 text-pixel-muted">Pas encore de tentative. Réponds au défi pour voir ton résultat ici.</p>
+		}
+		else
+		{
+			<ul class="divide-y-2 divide-dashed divide-pixel-lavender border-4 border-pixel-ink bg-white">
+				@foreach (var attempt in Model.Attempts)
+				{
+					<li class="flex flex-wrap items-center justify-between gap-3 p-4">
+						<div><p class="font-pixel text-xs font-bold uppercase">@attempt.AttemptedAt.ToLocalTime().ToString("g")</p><p class="mt-1 text-sm @(attempt.IsPassed ? "font-semibold text-pixel-forest" : "text-pixel-muted")">@attempt.Score.ToString("0.##") % — @(attempt.IsPassed ? "Défi réussi !" : "À retenter")</p></div>
+						<a asp-action="Result" asp-route-attemptId="@attempt.Id" class="font-pixel text-xs font-bold uppercase text-pixel-violet underline underline-offset-4">Voir la correction →</a>
+					</li>
+				}
+			</ul>
+		}
+	</section>
+</div>

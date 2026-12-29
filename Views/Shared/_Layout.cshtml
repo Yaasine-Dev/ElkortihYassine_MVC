@@ -1,0 +1,139 @@
+﻿@{
+    var isHomePage = ViewContext.RouteData.Values["controller"]?.ToString() == "Home" &&
+        ViewContext.RouteData.Values["action"]?.ToString() == "Index";
+    var fullBleed = ViewData["FullBleed"] is true;
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#8ed2f2" />
+    <title>@ViewData["Title"] - E-Learning</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300..900&family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/ElkortihYassine_MVC.styles.css" asp-append-version="true" />
+</head>
+<body class="flex min-h-screen flex-col bg-pixel-cream font-sans text-pixel-ink antialiased">
+    <header class="relative z-30 border-b-4 border-pixel-ink bg-pixel-sky shadow-pixel-sm">
+        <nav class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 px-4 py-3 sm:px-6 lg:px-8" aria-label="Navigation principale">
+            <a class="group inline-flex items-center gap-3" asp-controller="Home" asp-action="Index" aria-label="E-Learning, accueil">
+                <span class="flex h-11 w-11 items-center justify-center border-4 border-pixel-ink bg-pixel-orange shadow-pixel-sm transition-transform group-hover:-translate-y-0.5" aria-hidden="true">
+                    <svg viewBox="0 0 16 16" class="h-7 w-7 [image-rendering:pixelated]" shape-rendering="crispEdges">
+                        <path fill="#211b2c" d="M2 2h12v12H2z" />
+                        <path fill="#fff7e8" d="M4 4h3v8H4zm5 0h3v8H9z" />
+                        <path fill="#72c591" d="M7 5h2v1H7zm0 3h2v1H7z" />
+                    </svg>
+                </span>
+                <span class="leading-tight">
+                    <span class="block font-pixel text-sm font-black uppercase tracking-wider text-pixel-ink sm:text-base">E-Learning</span>
+                    <span class="mt-1 hidden font-pixel text-[0.6rem] uppercase tracking-widest text-pixel-ink/75 sm:block">Un monde à apprendre</span>
+                </span>
+            </a>
+
+            <button id="menu-toggle" class="inline-flex h-11 w-11 items-center justify-center border-4 border-pixel-ink bg-pixel-cream text-pixel-ink shadow-pixel-sm transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-pixel-violet xl:hidden" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Ouvrir le menu">
+                <svg class="h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path stroke-linecap="square" stroke-linejoin="miter" stroke-width="2.5" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+
+            <div id="primary-navigation" class="hidden w-full border-t-2 border-pixel-ink/20 pt-4 xl:block xl:w-auto xl:border-0 xl:pt-0">
+                <ul class="flex flex-col gap-2 xl:flex-row xl:items-center xl:gap-1">
+                    <li><a class="pixel-nav-link @(isHomePage ? "border-pixel-ink bg-pixel-cream" : "")" asp-controller="Home" asp-action="Index">Accueil</a></li>
+                    <li><a class="pixel-nav-link" asp-controller="Courses" asp-action="Index">Formations</a></li>
+                    @if (User.Identity?.IsAuthenticated == true)
+                    {
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <li><a class="pixel-nav-link" asp-controller="Dashboard" asp-action="Admin">Tableau de bord</a></li>
+                            <li>
+                                <details class="group relative">
+                                    <summary class="pixel-nav-link flex cursor-pointer list-none items-center gap-2">Administration <span aria-hidden="true">⌄</span></summary>
+                                    <ul class="mt-2 space-y-1 border-4 border-pixel-ink bg-pixel-cream p-2 shadow-pixel-sm xl:absolute xl:right-0 xl:top-full xl:z-40 xl:mt-1 xl:min-w-56">
+                                        <li><a class="pixel-nav-link" asp-controller="Admin" asp-action="Users">Utilisateurs</a></li>
+                                        <li><a class="pixel-nav-link" asp-controller="Admin" asp-action="Courses">Formations</a></li>
+                                        <li><a class="pixel-nav-link" asp-controller="Admin" asp-action="Reviews">Avis</a></li>
+                                        <li><a class="pixel-nav-link" asp-controller="Categories" asp-action="Index">Catégories</a></li>
+                                    </ul>
+                                </details>
+                            </li>
+                        }
+                        else if (User.IsInRole("Instructor"))
+                        {
+                            <li><a class="pixel-nav-link" asp-controller="InstructorCourses" asp-action="Index">Mes cours</a></li>
+                            <li><a class="pixel-nav-link" asp-controller="Dashboard" asp-action="Instructor">Mon espace</a></li>
+                        }
+                        else
+                        {
+                            <li><a class="pixel-nav-link" asp-controller="Enrollments" asp-action="Index">Mes formations</a></li>
+                            <li><a class="pixel-nav-link" asp-controller="Dashboard" asp-action="Student">Mon espace</a></li>
+                        }
+                        <li class="mt-2 border-t-2 border-pixel-ink/20 pt-2 xl:mt-0 xl:border-0 xl:pt-0">
+                            <details class="group relative">
+                                <summary class="pixel-button pixel-button-cream w-full cursor-pointer px-4 py-2 text-xs xl:w-auto">Mon compte <span aria-hidden="true">⌄</span></summary>
+                                <ul class="mt-2 space-y-1 border-4 border-pixel-ink bg-pixel-cream p-2 shadow-pixel-sm xl:absolute xl:right-0 xl:top-full xl:z-40 xl:mt-1 xl:min-w-48">
+                                    <li><a class="pixel-nav-link" asp-controller="Account" asp-action="Profile">Mon profil</a></li>
+                                    @if (User.IsInRole("Student"))
+                                    {
+                                        <li><a class="pixel-nav-link" asp-controller="Certificates" asp-action="Index">Mes certificats</a></li>
+                                    }
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            <button type="submit" class="pixel-nav-link w-full text-left">Déconnexion</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </details>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="mt-2 flex flex-col gap-2 border-t-2 border-pixel-ink/20 pt-3 sm:flex-row xl:mt-0 xl:border-0 xl:pt-0">
+                            <a class="pixel-button pixel-button-cream px-4 py-2 text-xs" asp-controller="Account" asp-action="Login">Connexion</a>
+                            <a class="pixel-button pixel-button-orange px-4 py-2 text-xs" asp-controller="Account" asp-action="Register">Créer un compte</a>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <main role="main" class="flex-1 @(fullBleed ? string.Empty : "mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-8")">
+        @RenderBody()
+    </main>
+
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <partial name="_ChatbotWidget" />
+    }
+
+    <footer class="relative mt-auto border-t-4 border-pixel-ink bg-pixel-ink text-pixel-cream">
+        <div class="pixel-footer-pattern h-2 border-b-4 border-pixel-ink" aria-hidden="true"></div>
+        <div class="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 md:grid-cols-[1fr_auto] md:items-center lg:px-8">
+            <div>
+                <a class="inline-flex items-center gap-2 font-pixel text-sm font-bold uppercase tracking-wider text-pixel-cream hover:text-pixel-orange" asp-controller="Home" asp-action="Index">E-Learning <span aria-hidden="true">◆</span></a>
+                <p class="mt-2 max-w-lg text-sm leading-6 text-pixel-cream/75">Des formations concrètes, des progrès visibles et de nouvelles compétences à chaque étape.</p>
+                <p class="mt-4 font-pixel text-[0.65rem] uppercase tracking-wider text-pixel-cream/60">&copy; @DateTime.Now.Year E-Learning. Tous droits réservés.</p>
+            </div>
+            <nav aria-label="Liens de pied de page" class="flex flex-wrap gap-x-5 gap-y-2 font-pixel text-xs uppercase tracking-wider">
+                <a class="text-pixel-cream hover:text-pixel-orange" asp-controller="Courses" asp-action="Index">Catalogue</a>
+                <a class="text-pixel-cream hover:text-pixel-orange" asp-controller="Home" asp-action="Privacy">Confidentialité</a>
+                @if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="text-pixel-cream hover:text-pixel-orange" asp-controller="Account" asp-action="Login">Connexion</a>
+                }
+            </nav>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <script src="~/js/chatbot.js" asp-append-version="true"></script>
+    }
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,100 @@
+@model QuizEditorViewModel
+@{
+	ViewData["Title"] = "Créer un quiz";
+}
+
+<div class="mx-auto max-w-3xl">
+	<a asp-controller="InstructorCurriculum" asp-action="Index" asp-route-courseId="@Model.CourseId" class="text-sm font-medium text-indigo-700 hover:underline">← Retour au programme</a>
+	<h1 class="mt-3 text-3xl font-bold text-slate-900">Créer le quiz : @Model.ChapterTitle</h1>
+	<p class="mt-2 text-slate-600">Les bonnes réponses resteront privées jusqu’à la correction après soumission.</p>
+	<form asp-action="Create" asp-route-chapterId="@Model.ChapterId" method="post" class="mt-6 space-y-6">
+		@Html.AntiForgeryToken()
+		<input asp-for="ChapterId" type="hidden" />
+		<div asp-validation-summary="All" class="rounded-lg bg-red-50 p-4 text-sm text-red-700" role="alert"></div>
+		<div class="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+			<div>
+				<label asp-for="Title" class="block text-sm font-medium text-slate-700"></label>
+				<input asp-for="Title" class="mt-1 w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+				<span asp-validation-for="Title" class="mt-1 block text-sm text-red-600"></span>
+			</div>
+			<div class="mt-4 max-w-xs">
+				<label asp-for="PassScore" class="block text-sm font-medium text-slate-700"></label>
+				<input asp-for="PassScore" type="number" min="0" max="100" step="0.01" class="mt-1 w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+				<span asp-validation-for="PassScore" class="mt-1 block text-sm text-red-600"></span>
+			</div>
+		</div>
+		<div id="questions-container" class="space-y-5">
+			@for (var questionIndex = 0; questionIndex < Model.Questions.Count; questionIndex++)
+			{
+				var question = Model.Questions[questionIndex];
+				<fieldset class="quiz-question rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+					<legend class="font-semibold text-slate-900">Question @(questionIndex + 1)</legend>
+					<div class="mt-3 grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
+						<label class="block text-sm font-medium text-slate-700">Énoncé
+							<textarea name="Questions[@questionIndex].Text" rows="3" class="mt-1 w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500">@question.Text</textarea>
+						</label>
+						<label class="block text-sm font-medium text-slate-700">Points
+							<input name="Questions[@questionIndex].Points" type="number" min="1" max="10000" value="@question.Points" class="mt-1 w-full rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+						</label>
+					</div>
+					<label class="mt-3 inline-flex items-center gap-2 text-sm text-slate-700">
+						<input name="Questions[@questionIndex].AllowMultipleAnswers" type="checkbox" value="true" checked="@question.AllowMultipleAnswers" class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+						Plusieurs réponses correctes
+					</label>
+					<div class="quiz-answers mt-4 space-y-3">
+						@for (var answerIndex = 0; answerIndex < question.Answers.Count; answerIndex++)
+						{
+							var answer = question.Answers[answerIndex];
+							<div class="quiz-answer-row flex flex-wrap items-center gap-3">
+								<input name="Questions[@questionIndex].Answers[@answerIndex].Text" value="@answer.Text" placeholder="Texte de la réponse" maxlength="1000" class="min-w-0 flex-1 rounded-md border-slate-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500" />
+								<label class="inline-flex items-center gap-2 text-sm text-slate-700"><input name="Questions[@questionIndex].Answers[@answerIndex].IsCorrect" type="checkbox" value="true" checked="@answer.IsCorrect" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500" /> Bonne réponse</label>
+							</div>
+						}
+					</div>
+					<button type="button" class="add-answer mt-3 text-sm font-medium text-indigo-700 hover:underline">Ajouter une réponse</button>
+				</fieldset>
+			}
+		</div>
+		<div class="flex flex-wrap gap-3">
+			<button id="add-question" type="button" class="rounded-md border border-indigo-600 px-4 py-2 font-medium text-indigo-700 hover:bg-indigo-50">Ajouter une question</button>
+			<button type="submit" class="rounded-md bg-indigo-600 px-5 py-2 font-medium text-white hover:bg-indigo-700">Créer le quiz</button>
+		</div>
+	</form>
+</div>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+	<script>
+		const questionsContainer = document.querySelector('#questions-container');
+		document.querySelector('#add-question').addEventListener('click', () => {
+			const questionIndex = questionsContainer.querySelectorAll('.quiz-question').length;
+			const question = questionsContainer.querySelector('.quiz-question').cloneNode(true);
+			question.querySelectorAll('[name]').forEach((input) => {
+				input.name = input.name.replace(/Questions\[0\]/g, `Questions[${questionIndex}]`);
+				if (input.type === 'checkbox') input.checked = false;
+				else if (input.tagName === 'TEXTAREA') input.value = '';
+				else if (input.classList.contains('quiz-answer-row')) input.value = '';
+				else if (input.type === 'number') input.value = input.name.endsWith('.Points') ? '1' : input.value;
+				else input.value = '';
+			});
+			question.querySelector('legend').textContent = `Question ${questionIndex + 1}`;
+			questionsContainer.append(question);
+		});
+
+		questionsContainer.addEventListener('click', (event) => {
+			const button = event.target.closest('.add-answer');
+			if (!button) return;
+			const question = button.closest('.quiz-question');
+			const questionIndex = Array.from(questionsContainer.querySelectorAll('.quiz-question')).indexOf(question);
+			const answers = question.querySelector('.quiz-answers');
+			const answerIndex = answers.querySelectorAll('.quiz-answer-row').length;
+			const answer = answers.querySelector('.quiz-answer-row').cloneNode(true);
+			answer.querySelectorAll('[name]').forEach((input) => {
+				input.name = input.name.replace(/Answers\[0\]/g, `Answers[${answerIndex}]`).replace(/Questions\[\d+\]/g, `Questions[${questionIndex}]`);
+				if (input.type === 'checkbox') input.checked = false;
+				else input.value = '';
+			});
+			answers.append(answer);
+		});
+	</script>
+}

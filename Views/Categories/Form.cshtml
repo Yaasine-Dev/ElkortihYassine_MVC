@@ -1,0 +1,15 @@
+@model CategoryFormViewModel
+@{
+	var editing = Model.Id != 0;
+	ViewData["Title"] = editing ? "Modifier une catégorie" : "Créer une catégorie";
+}
+
+<section class="mx-auto max-w-2xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+	<h1 class="text-2xl font-bold text-slate-900">@ViewData["Title"]</h1>
+	<form asp-action="@(editing ? "Edit" : "Create")" asp-route-id="@(editing ? Model.Id : null)" method="post" class="mt-6 space-y-5">
+		<partial name="_CategoryForm" model="Model" />
+	</form>
+</section>
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

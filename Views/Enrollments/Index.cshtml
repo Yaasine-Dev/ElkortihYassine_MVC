@@ -1,0 +1,47 @@
+@model IReadOnlyList<EnrollmentListItemViewModel>
+@{
+	ViewData["Title"] = "Mes formations";
+}
+
+<section>
+	<p class="text-sm font-semibold uppercase tracking-wide text-indigo-700">Espace apprenant</p>
+	<h1 class="mt-2 text-3xl font-bold text-slate-900">Mes formations</h1>
+	@if (TempData["StatusMessage"] is string message)
+	{
+		<p class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800" role="status">@message</p>
+	}
+	@if (Model.Count == 0)
+	{
+		<div class="mt-8 rounded-xl border border-slate-200 bg-white p-8 text-center">
+			<h2 class="font-semibold text-slate-900">Vous n’êtes inscrit à aucune formation.</h2>
+			<a asp-controller="Courses" asp-action="Index" class="mt-4 inline-flex rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">Parcourir le catalogue</a>
+		</div>
+	}
+	else
+	{
+		<div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+			@foreach (var enrollment in Model)
+			{
+				<article class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+					@if (!string.IsNullOrWhiteSpace(enrollment.ImageUrl))
+					{
+						<img src="@enrollment.ImageUrl" alt="Illustration de @enrollment.CourseTitle" class="h-44 w-full object-cover" />
+					}
+					else
+					{
+						<div class="flex h-44 items-center justify-center bg-indigo-50 text-4xl font-bold text-indigo-700" aria-hidden="true">@enrollment.CourseTitle[..1]</div>
+					}
+					<div class="p-5">
+						<h2 class="text-lg font-semibold text-slate-900">@enrollment.CourseTitle</h2>
+						<p class="mt-1 text-sm text-slate-600">Formateur : @(enrollment.InstructorName ?? "Équipe pédagogique")</p>
+						<div class="mt-4" role="group" aria-label="Progression : @enrollment.ProgressPercent %">
+							<div class="mb-1 flex justify-between text-sm text-slate-600"><span>Progression</span><span>@enrollment.ProgressPercent.ToString("0.#") %</span></div>
+							<div class="h-2 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-indigo-600" style="width: @enrollment.ProgressPercent.ToString(System.Globalization.CultureInfo.InvariantCulture)%"></div></div>
+						</div>
+						<a asp-action="Learn" asp-route-courseId="@enrollment.CourseId" class="mt-5 inline-flex rounded-md bg-indigo-600 px-4 py-2 font-medium text-white hover:bg-indigo-700">@(enrollment.LastLessonId.HasValue ? "Reprendre le cours" : "Commencer le cours")</a>
+					</div>
+				</article>
+			}
+		</div>
+	}
+</section>
